@@ -1,20 +1,42 @@
+
 name: CI
+
 on: [push, pull_request]
+
 permissions:
   contents: read
+
 jobs:
   test-and-build:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install -r requirements-dev.txt
-      - run: python -m pytest -q
-      - run: docker build -t chargewise .
-      - run: |
-          docker run -d --name chargewise -p 127.0.0.1:8000:8000 chargewise
-          curl --retry 15 --retry-connrefused --retry-delay 1 --fail http://127.0.0.1:8000/ready
-      - if: always()
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements-dev.txt
+
+      - name: Run automated tests
+        run: python -m pytest -q
+
+      - name: Build Docker image
+        run: docker build -t chargewise .
+
+      - name: Start Docker container
+        run: docker run -d --name chargewise -p 127.0.0.1:8000:8000 chargewise
+
+      - name: Verify application readiness
+        run: |
+          curl --retry 30 --retry-all-errors --retry-delay 2 --max-time 5 --fail http://127.0.0.1:8000/ready
+
+      - name: Display container logs
+        if: always()
         run: docker logs chargewise || true
+
+      - name: Clean up container
+        if: always()
+        run: docker rm -f chargewise || true
