@@ -1,5 +1,5 @@
 # ChargeWise
-
+![CI](https://github.com/anamfs01/ChargeWise/actions/workflows/ci.yml/badge.svg)
 A portfolio proof of concept for EV charging location evaluation, focused on backend engineering and DevOps. Scores use hypothetical normalized inputs, not measured geographic data or a trained AI model.
 
 ## Architecture
